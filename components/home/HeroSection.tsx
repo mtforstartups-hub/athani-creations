@@ -59,7 +59,7 @@ export function HeroSection() {
       aria-label="Featured collections carousel"
     >
       {/* Full-Width 16:9 Banner Stage (Taller Overlaid Frame on Mobile) */}
-      <div className="relative min-h-[480px] w-full overflow-hidden bg-obsidian sm:min-h-[520px] md:min-h-0 md:aspect-video md:max-h-135 lg:max-h-150 xl:max-h-210">
+      <div className="relative min-h-[500px] w-full overflow-hidden bg-obsidian sm:min-h-[540px] md:min-h-0 md:aspect-video md:max-h-135 lg:max-h-150 xl:max-h-210">
         {HERO_SLIDES.map((slide, idx) => (
           <div
             key={slide.slug}
@@ -83,15 +83,15 @@ export function HeroSection() {
 
         {/* Directional Gradient Scrim */}
         <div
-          className="pointer-events-none absolute inset-0 bg-linear-to-r from-obsidian/92 via-obsidian/75 to-obsidian/30 md:inset-y-0 md:right-auto md:w-[60%] md:from-obsidian/85 md:via-obsidian/55 md:to-transparent"
+          className="pointer-events-none absolute inset-0 bg-linear-to-b from-obsidian/65 via-obsidian/70 to-obsidian/85 md:inset-y-0 md:right-auto md:w-[60%] md:bg-linear-to-r md:from-obsidian/85 md:via-obsidian/55 md:to-transparent"
           aria-hidden="true"
         />
 
         {/* Overlay Copy */}
-        <div className="relative z-10 flex min-h-[480px] items-center py-14 pb-16 sm:min-h-[520px] md:absolute md:inset-0 md:min-h-0 md:py-0">
-          <div className="site-container px-12 sm:px-14 md:pl-12 lg:pl-14">
-            <div className="max-w-xl lg:max-w-2xl">
-              <div className="flex items-center gap-3">
+        <div className="relative z-10 flex min-h-[500px] items-center pt-12 pb-20 sm:min-h-[540px] md:absolute md:inset-0 md:min-h-0 md:py-0">
+          <div className="site-container px-5 sm:px-8 md:pl-12 lg:pl-14">
+            <div className="mx-auto max-w-md text-center md:mx-0 md:max-w-xl md:text-left lg:max-w-2xl">
+              <div className="flex items-center justify-center gap-3 md:justify-start">
                 <span
                   className="h-px w-6 bg-gold md:w-8 lg:w-10"
                   aria-hidden="true"
@@ -99,6 +99,10 @@ export function HeroSection() {
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-gold md:tracking-[0.22em] lg:text-[11px]">
                   CRAFTED WITH CARE. CREATED FOR YOU.
                 </p>
+                <span
+                  className="h-px w-6 bg-gold md:hidden"
+                  aria-hidden="true"
+                />
               </div>
 
               <h1 className="mt-3.5 font-serif text-4xl font-semibold leading-[1.08] tracking-tight text-ivory sm:text-5xl md:mt-4 md:text-4xl lg:mt-5 lg:text-8xl">
@@ -109,13 +113,13 @@ export function HeroSection() {
                 CONTEMPORARY INDIAN. THOUGHTFULLY PERSONAL.
               </p>
 
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-ivory/80 md:line-clamp-2 lg:mt-4 lg:line-clamp-none lg:text-base">
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ivory/80 md:mx-0 md:line-clamp-2 lg:mt-4 lg:line-clamp-none lg:text-base">
                 Thoughtfully crafted products and trusted services, bringing a
                 more personal expression of luxury to everyday life,
                 celebrations and business.
               </p>
 
-              <div className="mt-6 flex flex-wrap items-center gap-3 md:gap-3.5 lg:mt-8 lg:gap-4">
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3 md:justify-start md:gap-3.5 lg:mt-8 lg:gap-4">
                 <Link
                   href="/shop"
                   className="inline-flex items-center gap-2 rounded-sm bg-gold px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian transition-colors hover:bg-gold-light md:gap-2.5 md:px-5 md:py-3 md:text-xs lg:px-6 lg:py-3.5"
@@ -135,29 +139,75 @@ export function HeroSection() {
           </div>
         </div>
 
-        {/* Left Side Carousel Button */}
+        {/* Mobile-Only Bottom Carousel Controls */}
+        <div className="absolute inset-x-0 bottom-4 z-20 flex items-center justify-center gap-4 md:hidden">
+          <button
+            type="button"
+            onClick={goToPrevious}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold/45 bg-obsidian/65 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold"
+            aria-label="Previous slide"
+          >
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+          </button>
+
+          <div
+            className="flex items-center gap-2"
+            role="tablist"
+            aria-label="Featured collection slides"
+          >
+            {HERO_SLIDES.map((slide, idx) => {
+              const isActive = idx === activeIndex;
+              return (
+                <button
+                  key={slide.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  aria-label={`Slide ${idx + 1}: ${slide.category}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    isActive
+                      ? "w-6 bg-gold"
+                      : "w-2 bg-ivory/50 hover:bg-ivory/85"
+                  }`}
+                />
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            onClick={goToNext}
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-gold/45 bg-obsidian/65 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold"
+            aria-label="Next slide"
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden="true" />
+          </button>
+        </div>
+
+        {/* Left Side Carousel Button (Desktop) */}
         <button
           type="button"
           onClick={goToPrevious}
-          className="absolute left-2 top-1/2 z-20 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-obsidian/55 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold sm:left-4 sm:h-9 sm:w-9 md:left-5 md:h-11 md:w-11"
+          className="absolute left-2 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-obsidian/55 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold sm:left-4 sm:h-9 sm:w-9 md:left-5 md:inline-flex md:h-11 md:w-11"
           aria-label="Previous slide"
         >
           <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5" aria-hidden="true" />
         </button>
 
-        {/* Right Side Carousel Button */}
+        {/* Right Side Carousel Button (Desktop) */}
         <button
           type="button"
           onClick={goToNext}
-          className="absolute right-2 top-1/2 z-20 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-obsidian/55 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold sm:right-4 sm:h-9 sm:w-9 md:right-5 md:h-11 md:w-11"
+          className="absolute right-2 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-obsidian/55 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold sm:right-4 sm:h-9 sm:w-9 md:right-5 md:inline-flex md:h-11 md:w-11"
           aria-label="Next slide"
         >
           <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5" aria-hidden="true" />
         </button>
 
-        {/* Bottom-Right Dotted Switcher */}
+        {/* Bottom-Right Dotted Switcher (Desktop) */}
         <div
-          className="absolute bottom-2.5 right-3 z-20 flex items-center gap-2 sm:bottom-4 sm:right-5 sm:gap-2.5 md:bottom-6 md:right-7"
+          className="absolute bottom-2.5 right-3 z-20 hidden items-center gap-2 sm:bottom-4 sm:right-5 sm:gap-2.5 md:bottom-6 md:right-7 md:flex"
           role="tablist"
           aria-label="Featured collection slides"
         >
