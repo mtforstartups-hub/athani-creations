@@ -14,14 +14,6 @@ const nextConfig: NextConfig = {
       { pathname: "/api/media/**" },
     ],
   },
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
-  },
 };
 
 export default nextConfig;
