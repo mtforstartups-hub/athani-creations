@@ -4,6 +4,7 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
+import { useEnquiryBag } from "@/components/bag/EnquiryBagProvider";
 import { BRAND_NAME, CONCIERGE, LOGO_EMBLEM_PATH } from "@/lib/brand";
 import { getAssetUrl } from "@/lib/media";
 
@@ -17,6 +18,7 @@ const NAV_LINKS = [
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { totalUnits, openDrawer } = useEnquiryBag();
 
   return (
     <header className="sticky top-0 z-50 bg-obsidian/95 text-ivory backdrop-blur-md">
@@ -106,15 +108,17 @@ export function Navbar() {
 
             <button
               type="button"
+              onClick={openDrawer}
               className="flex items-center gap-2 py-2 pl-2 text-ivory/90 transition-colors hover:text-gold"
-              aria-label="Enquiry Bag (0 items)"
-              title="Enquiry Bag drawer will be connected in Step 5"
+              aria-label={`Enquiry Bag (${totalUnits} ${totalUnits === 1 ? "item" : "items"})`}
             >
               <ShoppingBag className="h-[18px] w-[18px] stroke-[1.6]" aria-hidden="true" />
               <span className="hidden text-[11px] font-medium uppercase tracking-[0.16em] sm:inline">
                 Bag
               </span>
-              <span className="text-[11px] font-semibold text-gold">(0)</span>
+              <span className="text-[11px] font-semibold text-gold">
+                ({totalUnits})
+              </span>
             </button>
 
             <button

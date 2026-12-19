@@ -1,5 +1,9 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Plus_Jakarta_Sans } from "next/font/google";
+import { EnquiryBagDrawer } from "@/components/bag/EnquiryBagDrawer";
+import { EnquiryBagProvider } from "@/components/bag/EnquiryBagProvider";
+import { QuickEnquiryModal } from "@/components/enquiry/QuickEnquiryModal";
+import { FloatingWhatsApp } from "@/components/layout/FloatingWhatsApp";
 import { Footer } from "@/components/layout/Footer";
 import { Navbar } from "@/components/layout/Navbar";
 import { BRAND_NAME, BRAND_OVERVIEW, BRAND_SUBTITLE, BRAND_URL } from "@/lib/brand";
@@ -35,9 +39,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       className={`${playfairDisplay.variable} ${plusJakartaSans.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-ivory text-espresso font-sans overflow-x-hidden">
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <EnquiryBagProvider>
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+          <EnquiryBagDrawer />
+          <QuickEnquiryModal />
+          <FloatingWhatsApp />
+        </EnquiryBagProvider>
       </body>
     </html>
   );

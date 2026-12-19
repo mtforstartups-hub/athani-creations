@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle } from "lucide-react";
+import { QuickAddBagButton } from "@/components/catalog/QuickAddBagButton";
 import type { ProductWithVariants } from "@/lib/db/queries";
 import { getAssetUrl } from "@/lib/media";
 import { getProductPriceSummary } from "@/lib/pricing";
@@ -108,6 +109,7 @@ export function ProductCard({
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5">
+              <QuickAddBagButton product={product} />
               <a
                 href={whatsappUrl}
                 target="_blank"
