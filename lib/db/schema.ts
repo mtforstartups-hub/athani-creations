@@ -1,100 +1,110 @@
-import { blob, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import {
+  boolean,
+  customType,
+  int,
+  longtext,
+  mysqlTable,
+  text,
+  varchar,
+} from "drizzle-orm/mysql-core";
 
-export const collections = sqliteTable("collections", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  slug: text("slug").notNull().unique(),
-  name: text("name").notNull(),
+const mediumblob = customType<{ data: Buffer; driverData: Buffer }>({
+  dataType() {
+    return "mediumblob";
+  },
+});
+
+export const collections = mysqlTable("collections", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 191 }).notNull().unique(),
+  name: varchar("name", { length: 255 }).notNull(),
   tagline: text("tagline").notNull(),
   description: text("description").notNull(),
   heroImage: text("hero_image").notNull(),
-  sortOrder: integer("sort_order").notNull().default(0),
-  createdAt: text("created_at").notNull(),
-  updatedAt: text("updated_at").notNull(),
+  sortOrder: int("sort_order").notNull().default(0),
+  createdAt: varchar("created_at", { length: 64 }).notNull(),
+  updatedAt: varchar("updated_at", { length: 64 }).notNull(),
 });
 
-export const products = sqliteTable("products", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  slug: text("slug").notNull().unique(),
-  collectionId: integer("collection_id")
+export const products = mysqlTable("products", {
+  id: int("id").autoincrement().primaryKey(),
+  slug: varchar("slug", { length: 191 }).notNull().unique(),
+  collectionId: int("collection_id")
     .notNull()
     .references(() => collections.id),
-  cataloguePage: integer("catalogue_page"),
-  name: text("name").notNull(),
+  cataloguePage: int("catalogue_page"),
+  name: varchar("name", { length: 255 }).notNull(),
   subtitle: text("subtitle").notNull(),
   description: text("description").notNull(),
-  specificationsJson: text("specifications_json").notNull(),
+  specificationsJson: longtext("specifications_json").notNull(),
   optionsNote: text("options_note"),
   moqNote: text("moq_note"),
   footnote: text("footnote"),
-  priceOnEnquiry: integer("price_on_enquiry", { mode: "boolean" })
-    .notNull()
-    .default(false),
-  region: text("region").notNull(),
-  scentFamily: text("scent_family").notNull(),
+  priceOnEnquiry: boolean("price_on_enquiry").notNull().default(false),
+  region: varchar("region", { length: 191 }).notNull(),
+  scentFamily: varchar("scent_family", { length: 191 }).notNull(),
   scentNotesJson: text("scent_notes_json").notNull(),
   occasionsJson: text("occasions_json").notNull(),
   idealSpace: text("ideal_space").notNull(),
-  intensity: text("intensity").notNull(), // "Subtle" | "Balanced" | "Rich"
+  intensity: varchar("intensity", { length: 32 }).notNull(), // "Subtle" | "Balanced" | "Rich"
   bannerImage: text("banner_image").notNull(),
   cardImage: text("card_image").notNull(),
   altImage: text("alt_image").notNull(),
-  isFeatured: integer("is_featured", { mode: "boolean" })
-    .notNull()
-    .default(false),
-  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
-  sortOrder: integer("sort_order").notNull().default(0),
-  createdAt: text("created_at").notNull(),
-  updatedAt: text("updated_at").notNull(),
+  isFeatured: boolean("is_featured").notNull().default(false),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: int("sort_order").notNull().default(0),
+  createdAt: varchar("created_at", { length: 64 }).notNull(),
+  updatedAt: varchar("updated_at", { length: 64 }).notNull(),
 });
 
-export const productVariants = sqliteTable("product_variants", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  productId: integer("product_id")
+export const productVariants = mysqlTable("product_variants", {
+  id: int("id").autoincrement().primaryKey(),
+  productId: int("product_id")
     .notNull()
     .references(() => products.id, { onDelete: "cascade" }),
-  label: text("label").notNull(),
-  sku: text("sku"),
-  retailPrice: integer("retail_price"),
-  bulk20Price: integer("bulk_20_price"),
-  bulk50Price: integer("bulk_50_price"),
-  burnOrProdTime: text("burn_or_prod_time"),
-  sortOrder: integer("sort_order").notNull().default(0),
+  label: varchar("label", { length: 255 }).notNull(),
+  sku: varchar("sku", { length: 191 }),
+  retailPrice: int("retail_price"),
+  bulk20Price: int("bulk_20_price"),
+  bulk50Price: int("bulk_50_price"),
+  burnOrProdTime: varchar("burn_or_prod_time", { length: 191 }),
+  sortOrder: int("sort_order").notNull().default(0),
 });
 
-export const media = sqliteTable("media", {
-  id: text("id").primaryKey(),
-  filename: text("filename").notNull(),
-  mimeType: text("mime_type").notNull(),
-  data: blob("data", { mode: "buffer" }).notNull(),
-  width: integer("width"),
-  height: integer("height"),
-  sizeBytes: integer("size_bytes").notNull(),
-  createdAt: text("created_at").notNull(),
+export const media = mysqlTable("media", {
+  id: varchar("id", { length: 191 }).primaryKey(),
+  filename: varchar("filename", { length: 255 }).notNull(),
+  mimeType: varchar("mime_type", { length: 128 }).notNull(),
+  data: mediumblob("data").notNull(),
+  width: int("width"),
+  height: int("height"),
+  sizeBytes: int("size_bytes").notNull(),
+  createdAt: varchar("created_at", { length: 64 }).notNull(),
 });
 
-export const enquiries = sqliteTable("enquiries", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  referenceCode: text("reference_code").notNull().unique(),
-  type: text("type").notNull(),
-  customerName: text("customer_name").notNull(),
-  phone: text("phone").notNull(),
-  email: text("email"),
-  city: text("city"),
-  occasion: text("occasion"),
-  estimatedQuantity: text("estimated_quantity"),
-  targetDispatchDate: text("target_dispatch_date"),
+export const enquiries = mysqlTable("enquiries", {
+  id: int("id").autoincrement().primaryKey(),
+  referenceCode: varchar("reference_code", { length: 191 }).notNull().unique(),
+  type: varchar("type", { length: 64 }).notNull(),
+  customerName: varchar("customer_name", { length: 255 }).notNull(),
+  phone: varchar("phone", { length: 64 }).notNull(),
+  email: varchar("email", { length: 255 }),
+  city: varchar("city", { length: 191 }),
+  occasion: varchar("occasion", { length: 191 }),
+  estimatedQuantity: varchar("estimated_quantity", { length: 191 }),
+  targetDispatchDate: varchar("target_dispatch_date", { length: 128 }),
   message: text("message"),
-  itemsJson: text("items_json"),
-  status: text("status").notNull().default("new"),
+  itemsJson: longtext("items_json"),
+  status: varchar("status", { length: 64 }).notNull().default("new"),
   internalNotes: text("internal_notes"),
-  createdAt: text("created_at").notNull(),
-  updatedAt: text("updated_at").notNull(),
+  createdAt: varchar("created_at", { length: 64 }).notNull(),
+  updatedAt: varchar("updated_at", { length: 64 }).notNull(),
 });
 
-export const adminUsers = sqliteTable("admin_users", {
-  id: integer("id").primaryKey({ autoIncrement: true }),
-  email: text("email").notNull().unique(),
+export const adminUsers = mysqlTable("admin_users", {
+  id: int("id").autoincrement().primaryKey(),
+  email: varchar("email", { length: 191 }).notNull().unique(),
   passwordHash: text("password_hash").notNull(),
-  name: text("name").notNull(),
-  createdAt: text("created_at").notNull(),
+  name: varchar("name", { length: 255 }).notNull(),
+  createdAt: varchar("created_at", { length: 64 }).notNull(),
 });

@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, ChevronRight, MessageCircle } from "lucide-react";
 import { ShopCatalog } from "@/components/catalog/ShopCatalog";
 import { BRAND_DESCRIPTOR } from "@/lib/brand";
@@ -16,6 +17,7 @@ export const metadata: Metadata = {
 };
 
 async function ShopContent() {
+  await connection();
   const [collections, products] = await Promise.all([
     getAllCollections(),
     getAllProductsWithVariants(),

@@ -1,24 +1,51 @@
-import fs from "node:fs";
-import path from "node:path";
-import { createClient } from "@libsql/client";
-import { drizzle } from "drizzle-orm/libsql";
+import mysql, { type Pool, type PoolOptions } from "mysql2/promise";
+import { drizzle } from "drizzle-orm/mysql2";
 import * as schema from "./schema";
 
-const databaseUrl = process.env.DATABASE_URL ?? "file:./data/athani.db";
+function buildPoolOptions(): PoolOptions {
+  const common: PoolOptions = {
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0,
+    enableKeepAlive: true,
+    charset: "utf8mb4",
+  };
 
-if (databaseUrl.startsWith("file:")) {
-  const filePath = databaseUrl.replace(/^file:/, "");
-  const resolved = path.isAbsolute(filePath)
-    ? filePath
-    : path.resolve(/*turbopackIgnore: true*/ process.cwd(), filePath);
-  const dir = path.dirname(resolved);
-  if (!fs.existsSync(/*turbopackIgnore: true*/ dir)) {
-    fs.mkdirSync(/*turbopackIgnore: true*/ dir, { recursive: true });
+  const url = process.env.DATABASE_URL?.trim();
+  if (url && (url.startsWith("mysql://") || url.startsWith("mysql2://"))) {
+    return {
+      ...common,
+      uri: url.replace(/^mysql2:\/\//, "mysql://"),
+    };
   }
+
+  return {
+    ...common,
+    host: process.env.DB_HOST?.trim() || "127.0.0.1",
+    port: Number.parseInt(process.env.DB_PORT?.trim() || "3306", 10) || 3306,
+    user: process.env.DB_USER?.trim() || undefined,
+    password: process.env.DB_PASSWORD || undefined,
+    database: process.env.DB_NAME?.trim() || undefined,
+  };
 }
 
-export const client = createClient({
-  url: databaseUrl,
-});
+const globalForDb = globalThis as unknown as {
+  __athaniMysqlPool?: Pool;
+};
 
-export const db = drizzle(client, { schema });
+export function hasDatabaseConfig(): boolean {
+  const url = process.env.DATABASE_URL?.trim();
+  if (url && (url.startsWith("mysql://") || url.startsWith("mysql2://"))) {
+    return true;
+  }
+  return Boolean(process.env.DB_HOST?.trim() && process.env.DB_NAME?.trim());
+}
+
+export const pool: Pool =
+  globalForDb.__athaniMysqlPool ?? mysql.createPool(buildPoolOptions());
+
+if (process.env.NODE_ENV !== "production") {
+  globalForDb.__athaniMysqlPool = pool;
+}
+
+export const db = drizzle(pool, { schema, mode: "default" });

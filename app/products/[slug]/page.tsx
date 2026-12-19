@@ -1,6 +1,8 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowRight, ChevronRight, MessageCircle } from "lucide-react";
 import { ProductCard } from "@/components/catalog/ProductCard";
 import { ProductDetailsSection } from "@/components/product/ProductDetailsSection";
@@ -36,11 +38,6 @@ function pickRelatedProducts(
   return [...sameCollection, ...sameScent, ...remaining].slice(0, 4);
 }
 
-export async function generateStaticParams() {
-  const products = await getAllProductsWithVariants();
-  return products.map((product) => ({ slug: product.slug }));
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -64,11 +61,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function ProductDetailPage({
+async function ProductDetailContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await connection();
   const { slug } = await params;
   const [product, allProducts] = await Promise.all([
     getProductBySlug(slug),
@@ -217,5 +215,34 @@ export default async function ProductDetailPage({
         </div>
       </section>
     </>
+  );
+}
+
+function ProductDetailFallback() {
+  return (
+    <section className="bg-ivory py-12 lg:py-16">
+      <div className="mx-auto max-w-[1380px] px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.15fr_0.85fr]">
+          <div className="aspect-square animate-pulse rounded-sm bg-sand" />
+          <div className="space-y-4">
+            <div className="h-6 w-40 animate-pulse rounded-sm bg-sand" />
+            <div className="h-12 w-3/4 animate-pulse rounded-sm bg-sand" />
+            <div className="h-24 w-full animate-pulse rounded-sm bg-sand" />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function ProductDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<ProductDetailFallback />}>
+      <ProductDetailContent params={params} />
+    </Suspense>
   );
 }

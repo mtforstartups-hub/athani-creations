@@ -10,6 +10,7 @@ import {
   Plus,
 } from "lucide-react";
 import { AdminProtectedLayout } from "@/components/admin/AdminProtectedLayout";
+import { requireAdminSession } from "@/lib/auth/admin";
 import { getAdminDashboardStats, getAllEnquiries } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
@@ -25,6 +26,7 @@ const STATUS_BADGES: Record<string, string> = {
 };
 
 async function DashboardContent() {
+  await requireAdminSession();
   const [stats, enquiries] = await Promise.all([
     getAdminDashboardStats(),
     getAllEnquiries(),

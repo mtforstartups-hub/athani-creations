@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -30,19 +30,35 @@ export function EnquiryBagDrawer() {
   } = useEnquiryBag();
 
   const [mode, setMode] = useState<"review" | "form">("review");
+  const modeResetTimerRef = useRef<number | null>(null);
+
+  const scheduleModeReset = () => {
+    if (modeResetTimerRef.current !== null) {
+      window.clearTimeout(modeResetTimerRef.current);
+    }
+    modeResetTimerRef.current = window.setTimeout(() => {
+      setMode("review");
+      modeResetTimerRef.current = null;
+    }, 300);
+  };
 
   const handleClose = () => {
     closeDrawer();
-    window.setTimeout(() => setMode("review"), 200);
+    scheduleModeReset();
   };
 
   useEffect(() => {
+    if (drawerOpen && modeResetTimerRef.current !== null) {
+      window.clearTimeout(modeResetTimerRef.current);
+      modeResetTimerRef.current = null;
+    }
+
     if (!drawerOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         closeDrawer();
-        window.setTimeout(() => setMode("review"), 200);
+        scheduleModeReset();
       }
     };
 
@@ -56,7 +72,13 @@ export function EnquiryBagDrawer() {
     };
   }, [drawerOpen, closeDrawer]);
 
-  if (!drawerOpen) return null;
+  useEffect(() => {
+    return () => {
+      if (modeResetTimerRef.current !== null) {
+        window.clearTimeout(modeResetTimerRef.current);
+      }
+    };
+  }, []);
 
   const { totalUnits, estimatedSubtotal, hasPricedItems, hasBespokeItems } =
     getBagSummary(items);
@@ -64,15 +86,30 @@ export function EnquiryBagDrawer() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex justify-end bg-obsidian/70 backdrop-blur-xs"
+      className={`fixed inset-0 z-50 flex justify-end transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+        drawerOpen
+          ? "pointer-events-auto opacity-100"
+          : "pointer-events-none opacity-0"
+      }`}
       role="dialog"
       aria-modal="true"
       aria-label="Enquiry Bag"
-      onClick={(e) => {
-        if (e.target === e.currentTarget) handleClose();
-      }}
+      aria-hidden={!drawerOpen}
+      inert={!drawerOpen}
     >
-      <div className="flex h-full w-full max-w-lg flex-col border-l border-gold/30 bg-ivory text-espresso shadow-2xl">
+      {/* Animated Backdrop */}
+      <div
+        className="absolute inset-0 bg-obsidian/70 backdrop-blur-xs"
+        onClick={handleClose}
+        aria-hidden="true"
+      />
+
+      {/* Sliding Drawer Panel */}
+      <div
+        className={`relative z-10 flex h-full w-full max-w-lg flex-col border-l border-gold/30 bg-ivory text-espresso shadow-2xl transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          drawerOpen ? "translate-x-0" : "translate-x-full"
+        }`}
+      >
         {/* Drawer Header */}
         <div className="flex items-center justify-between border-b border-gold/25 bg-obsidian px-5 py-4 text-ivory sm:px-6">
           <div className="flex items-center gap-3">

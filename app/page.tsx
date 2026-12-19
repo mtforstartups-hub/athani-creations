@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { AtelierTrustStrip } from "@/components/home/AtelierTrustStrip";
 import { BespokeGiftingBand } from "@/components/home/BespokeGiftingBand";
 import { BrandPillarsSection } from "@/components/home/BrandPillarsSection";
@@ -13,6 +14,7 @@ import {
 } from "@/lib/db/queries";
 
 async function DynamicCatalogSections() {
+  await connection();
   const [collections, products] = await Promise.all([
     getAllCollections(),
     getAllProductsWithVariants(),

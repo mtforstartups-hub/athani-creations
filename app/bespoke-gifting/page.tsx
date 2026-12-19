@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { connection } from "next/server";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { GiftPickerHero } from "@/components/bespoke/GiftPickerHero";
 import { EnquiryForm } from "@/components/enquiry/EnquiryForm";
@@ -93,6 +94,7 @@ const FAQ_ITEMS = [
 ] as const;
 
 async function GiftingDynamicContent() {
+  await connection();
   const products = await getAllProductsWithVariants();
 
   return (

@@ -1,17 +1,16 @@
-import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight, Flame, Leaf, MapPin } from "lucide-react";
+import { ArrowRight, ChevronRight, Flame, Leaf, Truck } from "lucide-react";
+import { ParallaxBand } from "@/components/story/ParallaxBand";
+import { WhyAthaniCarousel } from "@/components/story/WhyAthaniCarousel";
 import {
-  BRAND_CLOSING,
   BRAND_OVERVIEW,
   BRAND_PILLARS,
   BRAND_POSITIONING,
   BRAND_SUBTITLE,
   BRAND_TAGLINE,
 } from "@/lib/brand";
-import { getAllProductsWithVariants } from "@/lib/db/queries";
 import { getAssetUrl } from "@/lib/media";
 
 export const metadata: Metadata = {
@@ -19,7 +18,7 @@ export const metadata: Metadata = {
   description: BRAND_OVERVIEW,
 };
 
-const ROMAN_NUMERALS = ["I", "II", "III"] as const;
+const PILLAR_ICONS = [Flame, Leaf, Truck] as const;
 
 const STORY_MOSAIC = [
   { src: "/images/products/kannauj-card.webp", alt: "Kannauj damask rose candle" },
@@ -27,49 +26,6 @@ const STORY_MOSAIC = [
   { src: "/images/products/braj-card.webp", alt: "Braj carved floral vine pillar" },
   { src: "/images/products/jaipur-sunset-card.webp", alt: "Jaipur Sunset layered jar candle" },
 ] as const;
-
-async function RegionalOriginsGrid() {
-  const products = await getAllProductsWithVariants();
-
-  const byRegion = new Map<string, typeof products>();
-  for (const product of products) {
-    const existing = byRegion.get(product.region) ?? [];
-    existing.push(product);
-    byRegion.set(product.region, existing);
-  }
-
-  const regions = [...byRegion.entries()].sort((a, b) =>
-    a[0].localeCompare(b[0])
-  );
-
-  return (
-    <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-      {regions.map(([region, items]) => (
-        <Link
-          key={region}
-          href={`/shop?region=${encodeURIComponent(region)}`}
-          className="group rounded-sm border border-gold/25 bg-ivory p-5 transition-all hover:border-gold hover:bg-sand/50"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-teal">
-              <MapPin className="h-3 w-3" aria-hidden="true" />
-              {region}
-            </span>
-            <span className="text-[10px] font-semibold text-espresso-muted">
-              {items.length} {items.length === 1 ? "Piece" : "Pieces"}
-            </span>
-          </div>
-          <p className="mt-2 font-serif text-lg font-semibold text-espresso transition-colors group-hover:text-terracotta">
-            {items.map((p) => p.name).join(" · ")}
-          </p>
-          <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-espresso-muted">
-            {items.map((p) => p.subtitle).join(" / ")}
-          </p>
-        </Link>
-      ))}
-    </div>
-  );
-}
 
 export default function OurStoryPage() {
   return (
@@ -122,22 +78,29 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      {/* Atelier Narrative & Mosaic */}
-      <section className="bg-ivory py-14 lg:py-18">
+      {/* The Belief Behind Athani (Founder Section) */}
+      <section className="bg-ivory py-14 lg:py-20">
         <div className="site-container">
           <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
             <div className="lg:col-span-6">
               <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal">
-                The Atelier
+                THE BELIEF BEHIND ATHANI
               </p>
               <h2 className="mt-2 font-serif text-3xl font-semibold leading-tight text-espresso sm:text-4xl">
-                Indian Botanical Storytelling in Small Batches
+                World-class doesn’t have to feel distant.
               </h2>
+
+              <blockquote className="mt-6 rounded-sm border-l-2 border-gold bg-sand/50 px-5 py-4">
+                <p className="font-serif text-xl italic leading-relaxed text-espresso sm:text-2xl">
+                  “Everyone deserves luxury and world-class services.”
+                </p>
+                <footer className="mt-2 text-xs font-semibold uppercase tracking-[0.14em] text-terracotta">
+                  Smt. Beena Sharma, Founder
+                </footer>
+              </blockquote>
+
               <p className="mt-5 text-sm leading-relaxed text-espresso sm:text-base">
-                {BRAND_OVERVIEW}
-              </p>
-              <p className="mt-4 border-l-2 border-gold pl-4 font-serif text-lg italic leading-relaxed text-espresso-muted">
-                {BRAND_CLOSING}
+                ATHANI was started on a simple belief: premium experiences should feel approachable and personal, not reserved for a few. Every product and service is shaped by that idea.
               </p>
             </div>
 
@@ -161,125 +124,49 @@ export default function OurStoryPage() {
         </div>
       </section>
 
-      {/* The Three Brand Pillars */}
-      <section className="border-y border-gold/20 bg-sand/55 py-14 lg:py-18">
-        <div className="site-container">
+      {/* Mini Parallax Editorial Band — Rooted in Craft */}
+      <ParallaxBand
+        imageSrc="/images/products/awadh-banner.webp"
+        imageAlt="Awadh saffron and oudh amber candle"
+      >
+        <div className="site-container py-20 lg:py-28">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal">
+            <div className="mx-auto mb-4 h-px w-12 bg-gold" aria-hidden="true" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
               What Guides Every Pour
             </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-              Our Three Brand Pillars
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-ivory sm:text-4xl lg:text-[42px]">
+              Rooted in Craft
             </h2>
           </div>
 
-          <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-3">
-            {BRAND_PILLARS.map((pillar, idx) => (
-              <div
-                key={pillar.title}
-                className="rounded-sm border border-gold/25 bg-ivory p-7"
-              >
-                <span className="font-serif text-3xl font-semibold text-gold">
-                  {ROMAN_NUMERALS[idx] ?? idx + 1}
-                </span>
-                <h3 className="mt-3 font-serif text-xl font-semibold text-espresso">
-                  {pillar.title}
-                </h3>
-                <p className="mt-2.5 text-sm leading-relaxed text-espresso-muted">
-                  {pillar.description}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Ingredient & Craft Transparency */}
-      <section className="bg-ivory py-14 lg:py-18">
-        <div className="site-container">
-          <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal">
-              Transparent &amp; Direct
-            </p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl">
-              Ingredient &amp; Craft Transparency
-            </h2>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-2">
-            <div className="rounded-sm border border-gold/25 bg-sand/45 p-7">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-sm bg-obsidian text-gold">
-                <Flame className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 font-serif text-2xl font-semibold text-espresso">
-                Candle Craft &amp; Wax Blends
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-espresso-muted">
-                Every candle lists its exact wax blend upfront — whether 100% Soy Wax for smooth botanical pours, Soy-Paraffin blends tuned for richer scent throw and crisp colour layering, or Paraffin-Palm hard blends suited to sculpted relief pillars.
-              </p>
-              <p className="mt-3 text-xs font-medium text-espresso">
-                Jar candles are offered in 180g 1-Wick, 280g 2-Wick, and 420g 3-Wick vessels with 35h to 68h burn times disclosed per product.
-              </p>
-            </div>
-
-            <div className="rounded-sm border border-gold/25 bg-sand/45 p-7">
-              <div className="inline-flex h-11 w-11 items-center justify-center rounded-sm bg-obsidian text-gold">
-                <Leaf className="h-5 w-5" aria-hidden="true" />
-              </div>
-              <h3 className="mt-4 font-serif text-2xl font-semibold text-espresso">
-                Botanical Soap Craft
-              </h3>
-              <p className="mt-2.5 text-sm leading-relaxed text-espresso-muted">
-                Our 100g heritage soap bars are made across Goat Milk, Aloe-Shea, and Clear Glycerin bases infused with regional botanicals like neem, sacred tulsi, Kannauj damask rose, Mysore sandalwood, Coorg coffee grounds, and Kashmiri saffron.
-              </p>
-              <p className="mt-3 text-xs font-medium text-espresso">
-                Choose Melt &amp; Pour (24h Standard) or Cold-Process (4–6 week Advance curing) depending on your timeline and event schedule.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Regional Botanical Origins */}
-      <section className="border-t border-gold/20 bg-sand/45 py-14 lg:py-16">
-        <div className="site-container">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-teal">
-                Indian Botanical Scent Library
-              </p>
-              <h2 className="mt-1.5 font-serif text-3xl font-semibold text-espresso">
-                Regional Origins Across India
-              </h2>
-            </div>
-            <Link
-              href="/shop"
-              className="group inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-espresso transition-colors hover:text-terracotta"
-            >
-              <span>Filter All Regions</span>
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden="true"
-              />
-            </Link>
-          </div>
-
-          <Suspense
-            fallback={
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {[0, 1, 2, 3].map((i) => (
-                  <div
-                    key={i}
-                    className="h-28 animate-pulse rounded-sm bg-sand"
+          <div className="mt-12 grid grid-cols-1 divide-y divide-gold/30 border-y border-gold/30 md:grid-cols-3 md:divide-x md:divide-y-0">
+            {BRAND_PILLARS.map((pillar, idx) => {
+              const Icon = PILLAR_ICONS[idx] ?? Flame;
+              return (
+                <div
+                  key={pillar.title}
+                  className="flex flex-col items-start py-8 md:px-8 md:py-10 lg:px-10"
+                >
+                  <Icon
+                    className="h-6 w-6 stroke-[1.6] text-gold"
+                    aria-hidden="true"
                   />
-                ))}
-              </div>
-            }
-          >
-            <RegionalOriginsGrid />
-          </Suspense>
+                  <h3 className="mt-4 font-serif text-xl font-semibold text-ivory sm:text-2xl">
+                    {pillar.title}
+                  </h3>
+                  <p className="mt-3 text-sm leading-relaxed text-ivory/80">
+                    {pillar.description}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
         </div>
-      </section>
+      </ParallaxBand>
+
+      {/* Centered Small-Card Carousel — Why Athani. */}
+      <WhyAthaniCarousel />
 
       {/* Unboxed Centered Bottom CTA */}
       <section className="border-t border-gold/25 bg-obsidian py-14 text-ivory lg:py-16">

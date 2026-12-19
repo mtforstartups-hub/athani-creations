@@ -67,7 +67,7 @@ export async function ensureDefaultAdminUser(): Promise<void> {
       name: "Athani Admin",
       createdAt: now,
     })
-    .onConflictDoNothing({ target: adminUsers.email });
+    .onDuplicateKeyUpdate({ set: { email } });
 }
 
 export function createSessionToken(session: AdminSession): string {

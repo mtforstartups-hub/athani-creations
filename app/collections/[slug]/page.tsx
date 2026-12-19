@@ -1,7 +1,9 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowRight, ChevronRight, Flame, Leaf, MessageCircle, Package } from "lucide-react";
 import { CollectionCatalog } from "@/components/catalog/CollectionCatalog";
 import {
@@ -86,11 +88,6 @@ function CraftIcon({ type }: { type: "flame" | "leaf" | "package" }) {
   return <Flame className="mt-0.5 h-5 w-5 shrink-0 text-terracotta" aria-hidden="true" />;
 }
 
-export async function generateStaticParams() {
-  const collections = await getAllCollections();
-  return collections.map((collection) => ({ slug: collection.slug }));
-}
-
 export async function generateMetadata({
   params,
 }: {
@@ -114,11 +111,12 @@ export async function generateMetadata({
   };
 }
 
-export default async function CollectionPage({
+async function CollectionContent({
   params,
 }: {
   params: Promise<{ slug: string }>;
 }) {
+  await connection();
   const { slug } = await params;
   const [collection, allCollections, allProducts] = await Promise.all([
     getCollectionBySlug(slug),
@@ -322,5 +320,32 @@ export default async function CollectionPage({
         </div>
       </section>
     </>
+  );
+}
+
+function CollectionFallback() {
+  return (
+    <section className="bg-ivory py-12 lg:py-16">
+      <div className="site-container">
+        <div className="h-72 w-full animate-pulse rounded-sm bg-sand" />
+        <div className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((i) => (
+            <div key={i} className="aspect-square animate-pulse rounded-sm bg-sand" />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export default function CollectionPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  return (
+    <Suspense fallback={<CollectionFallback />}>
+      <CollectionContent params={params} />
+    </Suspense>
   );
 }

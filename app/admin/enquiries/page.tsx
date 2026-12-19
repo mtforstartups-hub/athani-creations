@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AdminProtectedLayout } from "@/components/admin/AdminProtectedLayout";
 import { EnquiriesInbox } from "@/components/admin/EnquiriesInbox";
+import { requireAdminSession } from "@/lib/auth/admin";
 import { getAllEnquiries } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function AdminEnquiriesContent() {
+  await requireAdminSession();
   const enquiries = await getAllEnquiries();
 
   return (

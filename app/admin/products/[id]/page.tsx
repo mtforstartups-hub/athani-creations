@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { AdminProtectedLayout } from "@/components/admin/AdminProtectedLayout";
 import { ProductEditorForm } from "@/components/admin/ProductEditorForm";
+import { requireAdminSession } from "@/lib/auth/admin";
 import { getAllCollections, getProductById } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
@@ -15,6 +16,7 @@ async function EditProductContent({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminSession();
   const { id: rawId } = await params;
   const id = Number.parseInt(rawId, 10);
   if (!Number.isFinite(id) || id <= 0) {

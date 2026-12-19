@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Menu, MessageCircle, Search, ShoppingBag, X } from "lucide-react";
 import { useEnquiryBag } from "@/components/bag/EnquiryBagProvider";
 import { BRAND_NAME, CONCIERGE, LOGO_EMBLEM_PATH } from "@/lib/brand";
 import { getAssetUrl } from "@/lib/media";
@@ -16,9 +17,64 @@ const NAV_LINKS = [
   { href: "/contact", label: "Contact" },
 ] as const;
 
+const QUICK_SEARCH_TERMS = [
+  "Rose",
+  "Sandalwood",
+  "Saffron",
+  "Coffee",
+  "Soaps",
+  "Wedding",
+] as const;
+
 export function Navbar() {
+  const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const { totalUnits, openDrawer } = useEnquiryBag();
+
+  useEffect(() => {
+    if (!searchOpen) return;
+
+    const focusTimer = window.setTimeout(() => {
+      searchInputRef.current?.focus();
+    }, 60);
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setSearchOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.clearTimeout(focusTimer);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [searchOpen]);
+
+  const navigateSearch = (rawQuery: string) => {
+    const trimmed = rawQuery.trim();
+    router.push(trimmed ? `/shop?q=${encodeURIComponent(trimmed)}` : "/shop");
+    setSearchOpen(false);
+    setSearchQuery("");
+  };
+
+  const handleSearchSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    navigateSearch(searchQuery);
+  };
+
+  const handleToggleSearch = () => {
+    setMobileOpen(false);
+    setSearchOpen((prev) => !prev);
+  };
+
+  const handleToggleMobile = () => {
+    setSearchOpen(false);
+    setMobileOpen((prev) => !prev);
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-obsidian/95 text-ivory backdrop-blur-md">
@@ -86,14 +142,23 @@ export function Navbar() {
 
           {/* Minimal Unboxed Actions */}
           <div className="flex items-center gap-2 sm:gap-3">
-            <Link
-              href="/shop"
-              className="p-2 text-ivory/80 transition-colors hover:text-gold"
-              aria-label="Search catalogue"
+            <button
+              type="button"
+              onClick={handleToggleSearch}
+              className={`p-2 transition-colors hover:text-gold ${
+                searchOpen ? "text-gold" : "text-ivory/80"
+              }`}
+              aria-label={searchOpen ? "Close search" : "Search catalogue"}
+              aria-expanded={searchOpen}
+              aria-controls="navbar-search-panel"
               title="Search catalogue"
             >
-              <Search className="h-[18px] w-[18px] stroke-[1.6]" aria-hidden="true" />
-            </Link>
+              {searchOpen ? (
+                <X className="h-[18px] w-[18px] stroke-[1.6]" aria-hidden="true" />
+              ) : (
+                <Search className="h-[18px] w-[18px] stroke-[1.6]" aria-hidden="true" />
+              )}
+            </button>
 
             <a
               href={CONCIERGE.whatsappHref}
@@ -123,7 +188,7 @@ export function Navbar() {
 
             <button
               type="button"
-              onClick={() => setMobileOpen((prev) => !prev)}
+              onClick={handleToggleMobile}
               className="ml-1 inline-flex h-10 w-10 items-center justify-center text-ivory/85 transition-colors hover:text-gold lg:hidden"
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
@@ -134,6 +199,88 @@ export function Navbar() {
                 <Menu className="h-5 w-5 stroke-[1.6]" aria-hidden="true" />
               )}
             </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Collapsible Animated Search Panel */}
+      <div
+        id="navbar-search-panel"
+        aria-hidden={!searchOpen}
+        inert={!searchOpen}
+        className={`grid bg-obsidian transition-all duration-300 ease-out motion-reduce:transition-none ${
+          searchOpen
+            ? "grid-rows-[1fr] border-b border-gold/25 opacity-100"
+            : "pointer-events-none grid-rows-[0fr] opacity-0"
+        }`}
+      >
+        <div className="overflow-hidden">
+          <div className="site-container py-4 sm:py-5">
+            <form
+              onSubmit={handleSearchSubmit}
+              role="search"
+              className="mx-auto max-w-3xl"
+            >
+              <div className="flex items-center gap-2 rounded-sm border border-gold/35 bg-ivory/5 px-3 py-2 transition-colors focus-within:border-gold sm:gap-3 sm:px-4">
+                <Search
+                  className="h-4 w-4 shrink-0 text-gold/80"
+                  aria-hidden="true"
+                />
+                <input
+                  ref={searchInputRef}
+                  type="search"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="Search botanical soaps, candles, Kannauj, saffron, wedding favours..."
+                  aria-label="Search products"
+                  className="min-w-0 flex-1 bg-transparent py-1.5 text-sm text-ivory placeholder:text-ivory/45 focus:outline-none"
+                />
+                {searchQuery.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      searchInputRef.current?.focus();
+                    }}
+                    className="p-1 text-ivory/55 transition-colors hover:text-ivory"
+                    aria-label="Clear search query"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-sm bg-gold px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.15em] text-obsidian transition-colors hover:bg-gold-light sm:px-5"
+                >
+                  <span>Search</span>
+                  <ArrowRight className="hidden h-3.5 w-3.5 sm:inline" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="hidden p-1.5 text-ivory/60 transition-colors hover:text-gold sm:inline-flex"
+                  aria-label="Close search panel"
+                >
+                  <X className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-[11px]">
+                <span className="uppercase tracking-[0.14em] text-ivory/50">
+                  Popular:
+                </span>
+                {QUICK_SEARCH_TERMS.map((term) => (
+                  <button
+                    key={term}
+                    type="button"
+                    onClick={() => navigateSearch(term)}
+                    className="rounded-sm border border-gold/25 px-2.5 py-1 text-ivory/80 transition-colors hover:border-gold hover:bg-gold/10 hover:text-gold"
+                  >
+                    {term}
+                  </button>
+                ))}
+              </div>
+            </form>
           </div>
         </div>
       </div>

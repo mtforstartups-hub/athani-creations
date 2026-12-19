@@ -103,7 +103,7 @@ export async function POST(request: Request) {
         createdAt: now,
         updatedAt: now,
       })
-      .returning({ id: products.id });
+      .$returningId();
 
     if (!inserted) {
       throw new Error("Product insert did not return an ID");

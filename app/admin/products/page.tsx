@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AdminProtectedLayout } from "@/components/admin/AdminProtectedLayout";
 import { ProductsTable } from "@/components/admin/ProductsTable";
+import { requireAdminSession } from "@/lib/auth/admin";
 import {
   getAllCollections,
   getAllProductsWithVariants,
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 };
 
 async function AdminProductsContent() {
+  await requireAdminSession();
   const [products, collections] = await Promise.all([
     getAllProductsWithVariants({ includeInactive: true }),
     getAllCollections(),

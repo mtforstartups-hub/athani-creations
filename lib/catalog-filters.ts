@@ -130,6 +130,7 @@ export function filterAndSortProducts(
         product.collectionName,
         product.scentFamily,
         ...product.scentNotes,
+        ...product.occasions,
       ]
         .join(" ")
         .toLowerCase();

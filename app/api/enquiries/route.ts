@@ -128,7 +128,7 @@ export async function POST(request: Request) {
         createdAt: now,
         updatedAt: now,
       })
-      .returning({ id: enquiries.id });
+      .$returningId();
 
     return NextResponse.json(
       {

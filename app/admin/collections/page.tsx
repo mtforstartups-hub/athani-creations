@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { AdminProtectedLayout } from "@/components/admin/AdminProtectedLayout";
 import { CollectionsManager } from "@/components/admin/CollectionsManager";
+import { requireAdminSession } from "@/lib/auth/admin";
 import { getAllCollections } from "@/lib/db/queries";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 };
 
 async function AdminCollectionsContent() {
+  await requireAdminSession();
   const collections = await getAllCollections();
 
   return (
