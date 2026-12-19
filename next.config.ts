@@ -7,6 +7,12 @@ const nextConfig: NextConfig = {
   },
   cacheComponents: true,
   partialPrefetching: true,
+  images: {
+    localPatterns: [
+      { pathname: "/images/**" },
+      { pathname: "/api/media/**" },
+    ],
+  },
   turbopack: {
     rules: {
       "*.css": {

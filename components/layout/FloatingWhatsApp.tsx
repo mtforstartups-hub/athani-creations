@@ -6,7 +6,7 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 export function FloatingWhatsApp() {
   const href = buildWhatsAppUrl(
-    "Hello AthAni Creations Concierge,\nI would like to enquire about your candles, botanical soaps, or bespoke gifting."
+    "Hello Athani Creations Concierge,\nI would like to enquire about your candles, botanical soaps, or bespoke gifting."
   );
 
   return (

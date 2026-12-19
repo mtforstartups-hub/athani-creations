@@ -15,7 +15,7 @@ import { CONCIERGE } from "@/lib/brand";
 export const metadata: Metadata = {
   title: "Contact & Gifting Concierge",
   description:
-    "Connect with the AthAni Creations Gifting Concierge via WhatsApp or Email Desk. Response commitment within 24 business hours and 10 to 14 day nationwide dispatch.",
+    "Connect with the Athani Creations Gifting Concierge via WhatsApp or Email Desk. Response commitment within 24 business hours and 10 to 14 day nationwide dispatch.",
 };
 
 const FAQ_ITEMS = [

@@ -95,7 +95,7 @@ export function GiftPickerHero({ products }: GiftPickerHeroProps) {
           <div className="mx-auto mt-5 h-px w-12 bg-gold" aria-hidden="true" />
 
           <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-gold">
-            Gifting by AthAni
+            Gifting by Athani
           </p>
 
           <h1 className="mt-2.5 font-serif text-3xl font-semibold leading-tight text-ivory sm:text-5xl lg:text-6xl">

@@ -1,4 +1,4 @@
-export const BRAND_NAME = "AthAni Creations";
+export const BRAND_NAME = "Athani Creations";
 export const BRAND_SUBTITLE = "Luxury Indian Botanical Atelier";
 export const BRAND_DOMAIN = "athani.co.in";
 export const BRAND_URL = "https://athani.co.in";
@@ -8,7 +8,7 @@ export const BRAND_POSITIONING =
 export const BRAND_DESCRIPTOR =
   "Hand-Poured Indian Heritage Candles, Botanical Soaps & Bespoke Gifting";
 export const BRAND_OVERVIEW =
-  "AthAni Creations brings Indian botanical traditions into contemporary homes, weddings, intimate celebrations and corporate events across India. Its modular gifting service combines handcrafted scented products with transparent pricing, personal consultation and dependable dispatch.";
+  "Athani Creations brings Indian botanical traditions into contemporary homes, weddings, intimate celebrations and corporate events across India. Its modular gifting service combines handcrafted scented products with transparent pricing, personal consultation and dependable dispatch.";
 export const BRAND_CLOSING =
   "Dedicated to timeless Indian artisanal craftsmanship, pure botanical storytelling, and elevated bespoke gifting.";
 

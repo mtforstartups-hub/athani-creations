@@ -119,7 +119,7 @@ export default function ShopPage() {
           </nav>
 
           <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.22em] text-teal">
-            The AthAni Catalogue
+            The Athani Catalogue
           </p>
           <h1 className="mt-2 font-serif text-3xl font-semibold text-espresso sm:text-4xl lg:text-5xl">
             Small-Batch Creations

@@ -1,7 +1,14 @@
-import { asc, eq } from "drizzle-orm";
+import { asc, count, desc, eq } from "drizzle-orm";
 import { db } from "./index";
 import { ensureDatabaseTables } from "./init";
-import { collections, products, productVariants } from "./schema";
+import {
+  collections,
+  enquiries,
+  media,
+  products,
+  productVariants,
+} from "./schema";
+import type { EnquiryBagItem } from "@/lib/types/enquiry";
 
 export interface ProductSpecification {
   label: string;
@@ -218,5 +225,164 @@ export async function getProductBySlug(slug: string): Promise<ProductWithVariant
     createdAt: product.createdAt,
     updatedAt: product.updatedAt,
     variants: variantRows,
+  };
+}
+
+export async function getProductById(
+  id: number
+): Promise<ProductWithVariants | null> {
+  await ensureDatabaseTables();
+  const rows = await db
+    .select()
+    .from(products)
+    .where(eq(products.id, id))
+    .limit(1);
+
+  const product = rows[0];
+  if (!product) return null;
+
+  const [colRows, variantRows] = await Promise.all([
+    db
+      .select()
+      .from(collections)
+      .where(eq(collections.id, product.collectionId))
+      .limit(1),
+    db
+      .select()
+      .from(productVariants)
+      .where(eq(productVariants.productId, product.id))
+      .orderBy(asc(productVariants.sortOrder), asc(productVariants.id)),
+  ]);
+
+  const col = colRows[0];
+  const intensityValue =
+    product.intensity === "Subtle" ||
+    product.intensity === "Balanced" ||
+    product.intensity === "Rich"
+      ? product.intensity
+      : "Balanced";
+
+  return {
+    id: product.id,
+    slug: product.slug,
+    collectionId: product.collectionId,
+    collectionSlug: col?.slug ?? "",
+    collectionName: col?.name ?? "",
+    cataloguePage: product.cataloguePage,
+    name: product.name,
+    subtitle: product.subtitle,
+    description: product.description,
+    specifications: safeParseJson<ProductSpecification[]>(product.specificationsJson, []),
+    optionsNote: product.optionsNote,
+    moqNote: product.moqNote,
+    footnote: product.footnote,
+    priceOnEnquiry: product.priceOnEnquiry,
+    region: product.region,
+    scentFamily: product.scentFamily,
+    scentNotes: safeParseJson<string[]>(product.scentNotesJson, []),
+    occasions: safeParseJson<string[]>(product.occasionsJson, []),
+    idealSpace: product.idealSpace,
+    intensity: intensityValue,
+    bannerImage: product.bannerImage,
+    cardImage: product.cardImage,
+    altImage: product.altImage,
+    isFeatured: product.isFeatured,
+    isActive: product.isActive,
+    sortOrder: product.sortOrder,
+    createdAt: product.createdAt,
+    updatedAt: product.updatedAt,
+    variants: variantRows,
+  };
+}
+
+export interface EnquiryRecord {
+  id: number;
+  referenceCode: string;
+  type: string;
+  customerName: string;
+  phone: string;
+  email: string | null;
+  city: string | null;
+  occasion: string | null;
+  estimatedQuantity: string | null;
+  targetDispatchDate: string | null;
+  message: string | null;
+  items: EnquiryBagItem[];
+  status: string;
+  internalNotes: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export async function getAllEnquiries(): Promise<EnquiryRecord[]> {
+  await ensureDatabaseTables();
+  const rows = await db
+    .select()
+    .from(enquiries)
+    .orderBy(desc(enquiries.id));
+
+  return rows.map((row) => ({
+    id: row.id,
+    referenceCode: row.referenceCode,
+    type: row.type,
+    customerName: row.customerName,
+    phone: row.phone,
+    email: row.email,
+    city: row.city,
+    occasion: row.occasion,
+    estimatedQuantity: row.estimatedQuantity,
+    targetDispatchDate: row.targetDispatchDate,
+    message: row.message,
+    items: row.itemsJson
+      ? safeParseJson<EnquiryBagItem[]>(row.itemsJson, [])
+      : [],
+    status: row.status,
+    internalNotes: row.internalNotes,
+    createdAt: row.createdAt,
+    updatedAt: row.updatedAt,
+  }));
+}
+
+export interface AdminDashboardStats {
+  totalProducts: number;
+  activeProducts: number;
+  totalCollections: number;
+  totalEnquiries: number;
+  newEnquiries: number;
+  uploadedMediaCount: number;
+}
+
+export async function getAdminDashboardStats(): Promise<AdminDashboardStats> {
+  await ensureDatabaseTables();
+
+  const [
+    [totalProductsRow],
+    [activeProductsRow],
+    [totalCollectionsRow],
+    [totalEnquiriesRow],
+    [newEnquiriesRow],
+    [uploadedMediaRow],
+  ] = await Promise.all([
+    db.select({ total: count() }).from(products),
+    db
+      .select({ total: count() })
+      .from(products)
+      .where(eq(products.isActive, true)),
+    db.select({ total: count() }).from(collections),
+    db.select({ total: count() }).from(enquiries),
+    db
+      .select({ total: count() })
+      .from(enquiries)
+      .where(eq(enquiries.status, "new")),
+    db.select({ total: count() }).from(media),
+  ]);
+
+  return {
+    totalProducts: totalProductsRow?.total ?? 0,
+    activeProducts: activeProductsRow?.total ?? 0,
+    totalCollections: totalCollectionsRow?.total ?? 0,
+    totalEnquiries: totalEnquiriesRow?.total ?? 0,
+    newEnquiries: newEnquiriesRow?.total ?? 0,
+    uploadedMediaCount: uploadedMediaRow?.total ?? 0,
   };
 }
