@@ -23,7 +23,7 @@ const PRODUCT_OPTION_CHOICES: Record<string, string[]> = {
   "malabar-bath-bar": ["M&P (Standard)", "Cold-Process (Advance)"],
   "nilgiri-bath-bar": ["M&P (Standard)", "Cold-Process (Advance)"],
   "kashmir-bath-bar": ["Clear Glycerin", "Goat Milk Base"],
-  braj: ["Festive Yellow-Rose (Original)", "Warm Ivory Edition"],
+  brij: ["Festive Yellow-Rose (Original)", "Warm Ivory Edition"],
   panna: ["Botanical Soap", "Paraffin/Soy Candle (On Request)"],
 };
 

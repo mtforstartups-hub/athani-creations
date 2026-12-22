@@ -89,4 +89,4 @@ export const BRAND_COLORS = [
   },
 ] as const;
 
-export const LOGO_EMBLEM_PATH = "/images/brand/logo-emblem.webp";
+export const LOGO_EMBLEM_PATH = "/images/brand/logo-vector.svg";

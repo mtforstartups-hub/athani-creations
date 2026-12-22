@@ -108,7 +108,7 @@ export function Navbar() {
       {/* Main Navigation Bar */}
       <div className="border-b border-gold/25">
         <div className="site-container flex h-16 items-center justify-between gap-6 sm:h-20 lg:gap-8">
-          {/* Brand Logo — full uncropped emblem seamlessly blended on Obsidian */}
+          {/* Brand Logo — vector emblem */}
           <Link
             href="/"
             className="flex shrink-0 items-center focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-gold"
@@ -117,10 +117,11 @@ export function Navbar() {
             <Image
               src={getAssetUrl(LOGO_EMBLEM_PATH)}
               alt={BRAND_NAME}
-              width={64}
-              height={64}
+              width={1100}
+              height={741}
+              unoptimized
               preload
-              className="h-14 w-14 object-contain mix-blend-lighten sm:h-16 sm:w-16"
+              className="h-11 w-auto object-contain sm:h-13"
             />
           </Link>
 

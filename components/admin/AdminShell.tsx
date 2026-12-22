@@ -63,9 +63,10 @@ export function AdminShell({
           <Image
             src={getAssetUrl(LOGO_EMBLEM_PATH)}
             alt={BRAND_NAME}
-            width={44}
-            height={44}
-            className="h-11 w-11 shrink-0 object-contain mix-blend-lighten"
+            width={1100}
+            height={741}
+            unoptimized
+            className="h-10 w-auto shrink-0 object-contain"
           />
           <div className="min-w-0">
             <p className="truncate font-serif text-base font-semibold text-gold">
@@ -145,9 +146,10 @@ export function AdminShell({
           <Image
             src={getAssetUrl(LOGO_EMBLEM_PATH)}
             alt={BRAND_NAME}
-            width={36}
-            height={36}
-            className="h-9 w-9 object-contain mix-blend-lighten"
+            width={1100}
+            height={741}
+            unoptimized
+            className="h-8 w-auto object-contain"
           />
           <span className="font-serif text-base font-semibold text-gold">
             Athani CMS

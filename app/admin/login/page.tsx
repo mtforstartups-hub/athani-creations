@@ -16,14 +16,15 @@ export default function AdminLoginPage() {
     <div className="flex min-h-screen flex-col items-center justify-center bg-obsidian px-4 py-12 text-ivory">
       <div className="w-full max-w-md rounded-sm border border-gold/35 bg-ivory p-7 text-espresso shadow-2xl sm:p-9">
         <div className="flex flex-col items-center text-center">
-          <div className="rounded-sm border border-gold/35 bg-obsidian p-3">
+          <div className="rounded-sm border border-gold/35 bg-obsidian px-4 py-3">
             <Image
               src={getAssetUrl(LOGO_EMBLEM_PATH)}
               alt={BRAND_NAME}
-              width={72}
-              height={72}
+              width={1100}
+              height={741}
+              unoptimized
               preload
-              className="h-18 w-18 object-contain mix-blend-lighten"
+              className="h-14 w-auto object-contain"
             />
           </div>
           <p className="mt-4 text-[10px] font-semibold uppercase tracking-[0.22em] text-teal">

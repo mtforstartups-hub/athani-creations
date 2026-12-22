@@ -6,10 +6,10 @@ import { buildBespokeWhatsAppUrl } from "@/lib/whatsapp";
 
 const BESPOKE_SHOWCASE = [
   {
-    slug: "braj",
-    name: "Braj",
+    slug: "brij",
+    name: "Brij",
     caption: "Carved Floral Vine Pillar",
-    image: "/images/products/braj-card.webp",
+    image: "/images/products/brij-card.webp",
   },
   {
     slug: "udaipur-dawn",

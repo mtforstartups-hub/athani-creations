@@ -23,7 +23,7 @@ const PILLAR_ICONS = [Flame, Leaf, Truck] as const;
 const STORY_MOSAIC = [
   { src: "/images/products/kannauj-card.webp", alt: "Kannauj damask rose candle" },
   { src: "/images/products/rishikesh-card.webp", alt: "Rishikesh carved botanical soap" },
-  { src: "/images/products/braj-card.webp", alt: "Braj carved floral vine pillar" },
+  { src: "/images/products/brij-card.webp", alt: "Brij carved floral vine pillar" },
   { src: "/images/products/jaipur-sunset-card.webp", alt: "Jaipur Sunset layered jar candle" },
 ] as const;
 

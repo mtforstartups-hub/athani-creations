@@ -4,7 +4,7 @@ import sharp from "sharp";
 
 const ROOT = process.cwd();
 const SOURCE_IMAGES_DIR = path.join(ROOT, "brand files", "Products", "Images");
-const SOURCE_LOGO_PATH = path.join(ROOT, "brand files", "logo.jpeg");
+const SOURCE_LOGO_PATH = path.join(ROOT, "brand files", "logo-vector.svg");
 
 const OUT_PRODUCTS_DIR = path.join(ROOT, "public", "images", "products");
 const OUT_BRAND_DIR = path.join(ROOT, "public", "images", "brand");
@@ -19,7 +19,7 @@ const PRODUCT_SLUG_MAP: Record<string, string> = {
   "07-Malabar-Bath-Bar": "malabar-bath-bar",
   "08-Kashmir-Bath-Bar": "kashmir-bath-bar",
   "09-Nilgiri-Bath-Bar": "nilgiri-bath-bar",
-  "11-Braj": "braj",
+  "11-Braj": "brij",
   "12-Udaipur-Dawn": "udaipur-dawn",
   "13-Chandni": "chandni",
   "14-Panna": "panna",
@@ -87,22 +87,35 @@ async function optimizeAssets() {
     fileCount += 1;
   }
 
-  // Brand emblem (640x640, WebP q90)
-  const logoOut = path.join(OUT_BRAND_DIR, "logo-emblem.webp");
-  const logoInfo = await sharp(SOURCE_LOGO_PATH)
-    .resize(640, 640, { fit: "contain", background: { r: 0, g: 0, b: 0, alpha: 1 } })
-    .webp({ quality: 90 })
-    .toFile(logoOut);
-  totalBytes += logoInfo.size;
+  // Brand emblem (vector SVG)
+  const logoOut = path.join(OUT_BRAND_DIR, "logo-vector.svg");
+  const rawSvg = await fs.readFile(SOURCE_LOGO_PATH, "utf8");
+  const normalizedSvg = rawSvg.replace(
+    "<title>ATANI Creations logo</title>",
+    "<title>Athani Creations logo</title>"
+  );
+  await fs.writeFile(logoOut, normalizedSvg, "utf8");
+  const logoBytes = Buffer.byteLength(normalizedSvg, "utf8");
+  totalBytes += logoBytes;
   fileCount += 1;
 
-  // Favicon from full uncropped brand logo (256x256 PNG)
-  const iconInfo = await sharp(SOURCE_LOGO_PATH)
-    .resize(256, 256, {
-      fit: "contain",
-      background: { r: 0, g: 0, b: 0, alpha: 1 },
-    })
+  // Favicon from vector brand logo (256x256 PNG composited on Obsidian background)
+  const iconLogoBuf = await sharp(Buffer.from(normalizedSvg, "utf8"), {
+    density: 300,
+  })
+    .resize(236, 236, { fit: "inside" })
     .png()
+    .toBuffer();
+  const iconInfo = await sharp({
+    create: {
+      width: 256,
+      height: 256,
+      channels: 4,
+      background: { r: 15, g: 15, b: 18, alpha: 1 },
+    },
+  })
+    .composite([{ input: iconLogoBuf, gravity: "center" }])
+    .png({ compressionLevel: 9 })
     .toFile(OUT_ICON_PATH);
   totalBytes += iconInfo.size;
   fileCount += 1;
@@ -118,7 +131,7 @@ async function optimizeAssets() {
   const totalMB = (totalBytes / (1024 * 1024)).toFixed(2);
   console.log(`Optimized ${fileCount} files totaling ${totalMB} MB`);
   console.log(`  - Products: ${Object.keys(PRODUCT_SLUG_MAP).length * 3} WebP files in public/images/products/`);
-  console.log(`  - Brand emblem: public/images/brand/logo-emblem.webp (${(logoInfo.size / 1024).toFixed(1)} KB)`);
+  console.log(`  - Brand emblem: public/images/brand/logo-vector.svg (${(logoBytes / 1024).toFixed(1)} KB)`);
   console.log(`  - Favicon: app/icon.png (${(iconInfo.size / 1024).toFixed(1)} KB)`);
 }
 

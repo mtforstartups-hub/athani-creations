@@ -8,6 +8,13 @@ import { getAssetUrl } from "@/lib/media";
 
 const HERO_SLIDES = [
   {
+    category: "Jar Candles",
+    name: "Kannauj",
+    subtitle: "Damask Rose & Vetiver",
+    image: "/images/products/kannauj-banner.webp",
+    slug: "kannauj",
+  },
+  {
     category: "Botanical Soaps",
     name: "Rishikesh",
     subtitle: "Carved Tree of Life Herbal Soap",
@@ -16,17 +23,10 @@ const HERO_SLIDES = [
   },
   {
     category: "Sculptural Candles",
-    name: "Braj",
+    name: "Brij",
     subtitle: "Carved Floral Vine Pillar",
-    image: "/images/products/braj-banner.webp",
-    slug: "braj",
-  },
-  {
-    category: "Jar Candles",
-    name: "Kannauj",
-    subtitle: "Damask Rose & Vetiver",
-    image: "/images/products/kannauj-banner.webp",
-    slug: "kannauj",
+    image: "/images/products/brij-banner.webp",
+    slug: "brij",
   },
 ] as const;
 
@@ -59,7 +59,7 @@ export function HeroSection() {
       aria-label="Featured collections carousel"
     >
       {/* Full-Width 16:9 Banner Stage (Taller Overlaid Frame on Mobile) */}
-      <div className="relative min-h-[500px] w-full overflow-hidden bg-obsidian sm:min-h-[540px] md:min-h-0 md:aspect-video md:max-h-135 lg:max-h-150 xl:max-h-210">
+      <div className="relative min-h-125 w-full overflow-hidden bg-obsidian sm:min-h-135 md:min-h-0 md:aspect-video md:max-h-135 lg:max-h-150 xl:max-h-210">
         {HERO_SLIDES.map((slide, idx) => (
           <div
             key={slide.slug}
@@ -88,7 +88,7 @@ export function HeroSection() {
         />
 
         {/* Overlay Copy */}
-        <div className="relative z-10 flex min-h-[500px] items-center pt-12 pb-20 sm:min-h-[540px] md:absolute md:inset-0 md:min-h-0 md:py-0">
+        <div className="relative z-10 flex min-h-125 items-center pt-12 pb-20 sm:min-h-135 md:absolute md:inset-0 md:min-h-0 md:py-0">
           <div className="site-container px-5 sm:px-8 md:pl-12 lg:pl-14">
             <div className="mx-auto max-w-md text-center md:mx-0 md:max-w-xl md:text-left lg:max-w-2xl">
               <div className="flex items-center justify-center gap-3 md:justify-start">
@@ -125,7 +125,10 @@ export function HeroSection() {
                   className="inline-flex items-center gap-2 rounded-sm bg-gold px-4 py-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-obsidian transition-colors hover:bg-gold-light md:gap-2.5 md:px-5 md:py-3 md:text-xs lg:px-6 lg:py-3.5"
                 >
                   <span>Explore Collection</span>
-                  <ArrowRight className="h-3.5 w-3.5 md:h-4 md:w-4" aria-hidden="true" />
+                  <ArrowRight
+                    className="h-3.5 w-3.5 md:h-4 md:w-4"
+                    aria-hidden="true"
+                  />
                 </Link>
 
                 <Link
@@ -192,7 +195,10 @@ export function HeroSection() {
           className="absolute left-2 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-obsidian/55 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold sm:left-4 sm:h-9 sm:w-9 md:left-5 md:inline-flex md:h-11 md:w-11"
           aria-label="Previous slide"
         >
-          <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5" aria-hidden="true" />
+          <ChevronLeft
+            className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5"
+            aria-hidden="true"
+          />
         </button>
 
         {/* Right Side Carousel Button (Desktop) */}
@@ -202,7 +208,10 @@ export function HeroSection() {
           className="absolute right-2 top-1/2 z-20 hidden h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full border border-gold/40 bg-obsidian/55 text-ivory backdrop-blur-xs transition-colors hover:border-gold hover:bg-obsidian/85 hover:text-gold sm:right-4 sm:h-9 sm:w-9 md:right-5 md:inline-flex md:h-11 md:w-11"
           aria-label="Next slide"
         >
-          <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5" aria-hidden="true" />
+          <ChevronRight
+            className="h-3.5 w-3.5 sm:h-4 sm:w-4 md:h-5 md:w-5"
+            aria-hidden="true"
+          />
         </button>
 
         {/* Bottom-Right Dotted Switcher (Desktop) */}

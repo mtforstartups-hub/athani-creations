@@ -55,7 +55,7 @@ export const SEED_COLLECTIONS: SeedCollection[] = [
     tagline: "Carved pillars & celebration keepsake favours",
     description:
       "Sculpted botanical pillars and celebration keepsake moulds crafted for weddings, haldi and mehendi ceremonies, baby showers, and festive hampers, with custom tags and two-tone palettes at 20+ and 50+ MOQ.",
-    heroImage: "/images/products/braj-banner.webp",
+    heroImage: "/images/products/brij-banner.webp",
     sortOrder: 2,
   },
   {
@@ -344,10 +344,10 @@ export const SEED_PRODUCTS: SeedProduct[] = [
 
   // Architectural Sculptural Candles (6)
   {
-    slug: "braj",
+    slug: "brij",
     collectionSlug: "architectural-sculptural-candles",
     cataloguePage: 11,
-    name: "Braj",
+    name: "Brij",
     subtitle: "Carved Floral Vine Pillar",
     description:
       "Our signature heritage cylindrical pillar wrapped in intricate 3D carved jasmine and floral vine relief, scented with temple jasmine and saffron.",
@@ -361,7 +361,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     moqNote: null,
     footnote: null,
     priceOnEnquiry: false,
-    region: "Braj",
+    region: "Brij",
     scentFamily: "Floral & Sacred",
     scentNotes: ["Temple Jasmine", "Saffron"],
     occasions: ["Festive & Diwali", "Wedding Favours", "Housewarming"],
@@ -507,7 +507,7 @@ export const SEED_PRODUCTS: SeedProduct[] = [
     moqNote: "20+ Custom Tag / 50+ Custom Two-Tone Palette & Scent",
     footnote: null,
     priceOnEnquiry: true,
-    region: "Braj",
+    region: "Brij",
     scentFamily: "Floral & Sacred",
     scentNotes: ["Carved Daisy Petals"],
     occasions: ["Haldi & Mehendi", "Wedding Favours", "Festive & Diwali"],

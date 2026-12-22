@@ -7,8 +7,13 @@ import {
   useEffect,
   useMemo,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { buildBagItemKey, type EnquiryBagItem } from "@/lib/types/enquiry";
+
+const emptySubscribe = () => () => {};
+const getClientSnapshot = () => true;
+const getServerSnapshot = () => false;
 
 const STORAGE_KEY = "athani_enquiry_bag_v1";
 
@@ -182,5 +187,19 @@ export function useEnquiryBag(): EnquiryBagContextValue {
   if (!ctx) {
     throw new Error("useEnquiryBag must be used inside EnquiryBagProvider");
   }
+  const isClientHydrated = useSyncExternalStore(
+    emptySubscribe,
+    getClientSnapshot,
+    getServerSnapshot
+  );
+
+  if (!isClientHydrated) {
+    return {
+      ...ctx,
+      items: [],
+      totalUnits: 0,
+    };
+  }
+
   return ctx;
 }

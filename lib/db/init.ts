@@ -277,6 +277,27 @@ async function runInitialization(): Promise<void> {
 
   if (existingCollections === 0) {
     await seedCatalogData();
+  } else {
+    // Idempotent data migration: rename legacy "Braj" product/region/assets to "Brij"
+    await pool.query(
+      `UPDATE collections
+       SET hero_image = '/images/products/brij-banner.webp'
+       WHERE hero_image = '/images/products/braj-banner.webp'`
+    );
+    await pool.query(
+      `UPDATE products
+       SET slug = 'brij',
+           name = 'Brij',
+           banner_image = '/images/products/brij-banner.webp',
+           card_image = '/images/products/brij-card.webp',
+           alt_image = '/images/products/brij-alt.webp'
+       WHERE slug = 'braj'`
+    );
+    await pool.query(
+      `UPDATE products
+       SET region = 'Brij'
+       WHERE region = 'Braj'`
+    );
   }
 }
 
